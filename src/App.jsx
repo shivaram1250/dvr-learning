@@ -184,10 +184,10 @@ const DvrLogo = ({ size = 40, showText = true, dark = false }) => (
     </svg>
     {showText && (
       <div className="leading-tight">
-        <div className={`font-extrabold tracking-tight text-lg ${dark ? 'text-white' : 'text-blue-900'}`}>
+        <div className={'font-extrabold tracking-tight text-lg ' + (dark ? 'text-white' : 'text-blue-900')}>
           DVR <span className="text-blue-600 dark:text-blue-400">Learning</span>
         </div>
-        <div className={`text-[10px] font-medium tracking-wide ${dark ? 'text-slate-400' : 'text-slate-500'}`}>
+        <div className={'text-[10px] font-medium tracking-wide ' + (dark ? 'text-slate-400' : 'text-slate-500')}>
           Learning Made Easy
         </div>
       </div>
@@ -672,7 +672,18 @@ function DvrLearningPlatform() {
             seedDemoDatabase(true);
           }
         },
-        (err) => console.error(`Error listening to ${colName}:`, err)
+        (err) => console.error('Error listening to ' + colName + ':', err)
+      );
+      unsubs.push(u);
+    };
+
+    const subscribePrivate = (colName, setter) => {
+      const u = onSnapshot(
+        userCol(fbUser.uid, colName),
+        (snap) => {
+          setter(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+        },
+        (err) => console.error('Error listening to user/' + colName + ':', err)
       );
       unsubs.push(u);
     };
@@ -800,7 +811,7 @@ function DvrLearningPlatform() {
         status: 'ACTIVE',
         accessType: 'FREE',
       });
-      showToast(`Enrolled in "${course.title}"!`);
+      showToast('Enrolled in "' + course.title + '"!');
       setActiveCourseId(course.id);
     } catch (err) {
       showToast('Enrollment failed: ' + err.message, 'error');
@@ -987,12 +998,38 @@ function DvrLearningPlatform() {
                 <button
                   key={item.id}
                   onClick={() => setActiveTab(item.id)}
-                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
-                    active
+                  className={
+                    'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all ' +
+                    (active
                       ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20'
-                      : 'text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-slate-800 hover:text-blue-700'
-                  }`}
+                      : 'text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-slate-800 hover:text-blue-700')
+                  }
                 >
+                  <Icon className="w-4 h-4 shrink-0" />
+                  {item.label}
+                </button>
+              );
+            })}
+
+            <div className="pt-4 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Management
+            </div>
+            <button
+              onClick={() => {
+                if (profile.role === 'admin') {
+                  setActiveTab('admin');
+                } else {
+                  setAuthMode('admin');
+                  setShowAuthModal(true);
+                }
+              }}
+              className={
+                'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all ' +
+                (activeTab === 'admin'
+                  ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-slate-800 hover:text-indigo-700')
+              }
+            >
                   <Icon className="w-4 h-4 shrink-0" />
                   {item.label}
                 </button>
@@ -1290,7 +1327,11 @@ function DvrLearningPlatform() {
                             >
                               <div className="flex items-start gap-3.5">
                                 <div
-                                  className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${course.bannerGradient || 'from-blue-600 to-indigo-700'} text-white flex items-center justify-center shrink-0 shadow-md`}
+                                  className={
+                                    'w-14 h-14 rounded-2xl bg-gradient-to-br ' +
+                                    (course.bannerGradient || 'from-blue-600 to-indigo-700') +
+                                    ' text-white flex items-center justify-center shrink-0 shadow-md'
+                                  }
                                 >
                                   <Play className="w-6 h-6 fill-current" />
                                 </div>
@@ -1313,7 +1354,7 @@ function DvrLearningPlatform() {
                                 <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                                   <div
                                     className="h-full bg-blue-600 rounded-full transition-all duration-500"
-                                    style={{ width: `${pct}%` }}
+                                    style={{ width: pct + '%' }}
                                   />
                                 </div>
                                 <button
@@ -1349,13 +1390,14 @@ function DvrLearningPlatform() {
                           <div>
                             <div className="flex items-center justify-between gap-2 mb-2">
                               <span
-                                className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase ${
-                                  lc.status === 'LIVE'
+                                className={
+                                  'text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase ' +
+                                  (lc.status === 'LIVE'
                                     ? 'bg-red-100 text-red-600 dark:bg-red-950 dark:text-red-400'
                                     : lc.status === 'UPCOMING'
                                     ? 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300'
-                                    : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
-                                }`}
+                                    : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300')
+                                }
                               >
                                 {lc.status}
                               </span>
@@ -1379,11 +1421,12 @@ function DvrLearningPlatform() {
                             ) : lc.status === 'UPCOMING' ? (
                               <button
                                 onClick={() => toggleLiveReminder(lc.id)}
-                                className={`flex-1 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 border transition-colors ${
-                                  isReminded
+                                className={
+                                  'flex-1 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 border transition-colors ' +
+                                  (isReminded
                                     ? 'bg-emerald-50 border-emerald-300 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
-                                    : 'bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100 dark:bg-slate-800 dark:border-slate-700 dark:text-blue-300'
-                                }`}
+                                    : 'bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100 dark:bg-slate-800 dark:border-slate-700 dark:text-blue-300')
+                                }
                               >
                                 <Bell className="w-3.5 h-3.5" />
                                 {isReminded ? 'Reminder Set' : 'Notify Me'}
@@ -1539,11 +1582,12 @@ function DvrLearningPlatform() {
                 <div className="flex gap-2 overflow-x-auto pb-2">
                   <button
                     onClick={() => setSelectedCategory('ALL')}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
-                      selectedCategory === 'ALL'
+                    className={
+                      'px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ' +
+                      (selectedCategory === 'ALL'
                         ? 'bg-blue-600 text-white shadow-sm'
-                        : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
-                    }`}
+                        : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300')
+                    }
                   >
                     All Categories ({activeCourses.length})
                   </button>
@@ -1551,11 +1595,12 @@ function DvrLearningPlatform() {
                     <button
                       key={cat.id}
                       onClick={() => setSelectedCategory(cat.id)}
-                      className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
-                        selectedCategory === cat.id
+                      className={
+                        'px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ' +
+                        (selectedCategory === cat.id
                           ? 'bg-blue-600 text-white shadow-sm'
-                          : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
-                      }`}
+                          : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300')
+                      }
                     >
                       {cat.icon} {cat.name}
                     </button>
@@ -1640,7 +1685,7 @@ function DvrLearningPlatform() {
                             </div>
                             <div>
                               <div className="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden mb-3">
-                                <div className="h-full bg-blue-600 rounded-full" style={{ width: `${pct}%` }} />
+                                <div className="h-full bg-blue-600 rounded-full" style={{ width: pct + '%' }} />
                               </div>
                               <button
                                 onClick={() => setActiveCourseId(course.id)}
@@ -1853,11 +1898,12 @@ function DvrLearningPlatform() {
               <button
                 key={item.id}
                 onClick={() => setActiveTab(item.id)}
-                className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition-all ${
-                  active ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400'
-                }`}
+                className={
+                  'flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition-all ' +
+                  (active ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400')
+                }
               >
-                <Icon className={`w-5 h-5 ${active ? 'scale-110' : ''}`} />
+                <Icon className={'w-5 h-5 ' + (active ? 'scale-110' : '')} />
                 <span className="text-[10px] font-bold mt-0.5">{item.label}</span>
               </button>
             );
@@ -1999,10 +2045,35 @@ function DvrLearningPlatform() {
         {toast && (
           <div className="fixed bottom-20 lg:bottom-6 right-4 z-50 animate-bounce">
             <div
-              className={`px-4 py-3 rounded-xl shadow-xl text-xs font-bold text-white flex items-center gap-2 ${
-                toast.type === 'error' ? 'bg-red-600' : 'bg-slate-900 dark:bg-blue-600'
-              }`}
+              className={
+                'px-4 py-3 rounded-xl shadow-xl text-xs font-bold text-white flex items-center gap-2 ' +
+                (toast.type === 'error' ? 'bg-red-600' : 'bg-slate-900 dark:bg-blue-600')
+              }
             >
+              {toast.type === 'error' ? <AlertCircle className="w-4 h-4" /> : <CheckCircle className="w-4 h-4 text-emerald-400" />}
+              {toast.message}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ============================================================================
+// 6. COURSE CARD COMPONENT
+// ============================================================================
+function CourseCard({ course, categoryName, isEnrolled, onOpen, onEnroll }) {
+  const isFree = !course.price || Number(course.price) === 0;
+  return (
+    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col">
+      <div
+        className={
+          'h-28 bg-gradient-to-br ' +
+          (course.bannerGradient || 'from-blue-600 to-indigo-700') +
+          ' p-4 text-white flex flex-col justify-between'
+        }
+      >
               {toast.type === 'error' ? <AlertCircle className="w-4 h-4" /> : <CheckCircle className="w-4 h-4 text-emerald-400" />}
               {toast.message}
             </div>
@@ -2168,7 +2239,7 @@ function CoursePlayerWorkspace({
               onClick={onRequestEnroll}
               className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shrink-0"
             >
-              {course.price > 0 ? `Unlock Course (₹${course.price})` : 'Enroll Free'}
+              {course.price > 0 ? 'Unlock Course (₹' + course.price + ')' : 'Enroll Free'}
             </button>
           )}
         </header>
@@ -2216,9 +2287,10 @@ function CoursePlayerWorkspace({
                           <button
                             key={sp}
                             onClick={() => handleSpeedChange(sp)}
-                            className={`px-2 py-0.5 rounded font-bold ${
-                              playbackSpeed === sp ? 'bg-blue-600 text-white' : 'bg-slate-800 hover:bg-slate-700'
-                            }`}
+                            className={
+                              'px-2 py-0.5 rounded font-bold ' +
+                              (playbackSpeed === sp ? 'bg-blue-600 text-white' : 'bg-slate-800 hover:bg-slate-700')
+                            }
                           >
                             {sp}x
                           </button>
@@ -2277,11 +2349,12 @@ function CoursePlayerWorkspace({
                     </button>
                     <button
                       onClick={toggleComplete}
-                      className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 ${
-                        completedLessonIds.has(currentLesson.id)
+                      className={
+                        'px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 ' +
+                        (completedLessonIds.has(currentLesson.id)
                           ? 'bg-emerald-600 text-white'
-                          : 'bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800'
-                      }`}
+                          : 'bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800')
+                      }
                     >
                       <CheckCircle className="w-4 h-4" />
                       {completedLessonIds.has(currentLesson.id) ? 'Completed' : 'Mark Complete'}
@@ -2301,18 +2374,19 @@ function CoursePlayerWorkspace({
                   <div className="flex border-b border-slate-200 dark:border-slate-800 overflow-x-auto">
                     {[
                       { id: 'notes', label: 'Study Material' },
-                      { id: 'practice', label: `Practice Qs (${(currentLesson.practiceQuestions || []).length})` },
+                      { id: 'practice', label: 'Practice Qs (' + (currentLesson.practiceQuestions || []).length + ')' },
                       { id: 'pyq', label: 'PYQ Analysis' },
                       { id: 'attachments', label: 'PDF & Downloads' },
                     ].map((t) => (
                       <button
                         key={t.id}
                         onClick={() => setLessonTab(t.id)}
-                        className={`px-4 py-3 text-xs font-bold whitespace-nowrap border-b-2 transition-colors ${
-                          lessonTab === t.id
+                        className={
+                          'px-4 py-3 text-xs font-bold whitespace-nowrap border-b-2 transition-colors ' +
+                          (lessonTab === t.id
                             ? 'border-blue-600 text-blue-600'
-                            : 'border-transparent text-slate-500 hover:text-slate-700'
-                        }`}
+                            : 'border-transparent text-slate-500 hover:text-slate-700')
+                        }
                       >
                         {t.label}
                       </button>
@@ -2332,7 +2406,7 @@ function CoursePlayerWorkspace({
                           <p className="text-xs text-slate-500">No inline practice questions added for this lesson yet.</p>
                         ) : (
                           currentLesson.practiceQuestions.map((pq, idx) => {
-                            const chosen = selectedAnswers[`${currentLesson.id}-${idx}`];
+                            const chosen = selectedAnswers[currentLesson.id + '-' + idx];
                             return (
                               <div key={idx} className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60">
                                 <div className="font-bold text-sm mb-2.5">
@@ -2350,8 +2424,8 @@ function CoursePlayerWorkspace({
                                     return (
                                       <button
                                         key={oi}
-                                        onClick={() => setSelectedAnswers({ ...selectedAnswers, [`${currentLesson.id}-${idx}`]: oi })}
-                                        className={`text-left px-3 py-2 rounded-lg border text-xs font-semibold transition-all ${cls}`}
+                                        onClick={() => setSelectedAnswers({ ...selectedAnswers, [currentLesson.id + '-' + idx]: oi })}
+                                        className={'text-left px-3 py-2 rounded-lg border text-xs font-semibold transition-all ' + cls}
                                       >
                                         {String.fromCharCode(65 + oi)}. {opt}
                                       </button>
@@ -2461,11 +2535,12 @@ function CoursePlayerWorkspace({
                                               <button
                                                 key={les.id}
                                                 onClick={() => setActiveLessonId(les.id)}
-                                                className={`w-full text-left p-2 rounded-lg text-xs flex items-center gap-2 transition-all ${
-                                                  isSelected
+                                                className={
+                                                  'w-full text-left p-2 rounded-lg text-xs flex items-center gap-2 transition-all ' +
+                                                  (isSelected
                                                     ? 'bg-blue-600 text-white font-bold'
-                                                    : 'bg-slate-50 dark:bg-slate-800/70 hover:bg-blue-50 dark:hover:bg-slate-800'
-                                                }`}
+                                                    : 'bg-slate-50 dark:bg-slate-800/70 hover:bg-blue-50 dark:hover:bg-slate-800')
+                                                }
                                               >
                                                 {locked ? (
                                                   <Lock className="w-3.5 h-3.5 shrink-0 opacity-70" />
@@ -2521,7 +2596,7 @@ function MockTestEngine({ test, questions, darkMode, onClose, onSaveResult }) {
   const formatTime = (secs) => {
     const m = Math.floor(secs / 60);
     const s = secs % 60;
-    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
   };
 
   const finalizeExam = () => {
@@ -2576,9 +2651,10 @@ function MockTestEngine({ test, questions, darkMode, onClose, onSaveResult }) {
           <div className="flex items-center gap-3 shrink-0">
             {!submitted && (
               <div
-                className={`px-3 py-1.5 rounded-xl font-mono font-extrabold text-sm flex items-center gap-1.5 ${
-                  timeLeft < 60 ? 'bg-red-500 animate-pulse' : 'bg-blue-900/60'
-                }`}
+                className={
+                  'px-3 py-1.5 rounded-xl font-mono font-extrabold text-sm flex items-center gap-1.5 ' +
+                  (timeLeft < 60 ? 'bg-red-500 animate-pulse' : 'bg-blue-900/60')
+                }
               >
                 <Clock className="w-4 h-4" />
                 {formatTime(timeLeft)}
@@ -2618,16 +2694,18 @@ function MockTestEngine({ test, questions, darkMode, onClose, onSaveResult }) {
                       <button
                         key={oi}
                         onClick={() => setAnswers({ ...answers, [idx]: oi })}
-                        className={`w-full text-left p-4 rounded-xl border-2 text-sm font-semibold flex items-center gap-3 transition-all ${
-                          selected
+                        className={
+                          'w-full text-left p-4 rounded-xl border-2 text-sm font-semibold flex items-center gap-3 transition-all ' +
+                          (selected
                             ? 'border-blue-600 bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-200'
-                            : 'border-slate-200 dark:border-slate-800 hover:border-blue-300'
-                        }`}
+                            : 'border-slate-200 dark:border-slate-800 hover:border-blue-300')
+                        }
                       >
                         <span
-                          className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 ${
-                            selected ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-800'
-                          }`}
+                          className={
+                            'w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 ' +
+                            (selected ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-800')
+                          }
                         >
                           {String.fromCharCode(65 + oi)}
                         </span>
@@ -2642,11 +2720,12 @@ function MockTestEngine({ test, questions, darkMode, onClose, onSaveResult }) {
                 <div className="flex gap-2">
                   <button
                     onClick={() => setMarked({ ...marked, [idx]: !marked[idx] })}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 border ${
-                      marked[idx]
+                    className={
+                      'px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 border ' +
+                      (marked[idx]
                         ? 'bg-purple-600 text-white border-purple-600'
-                        : 'border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
-                    }`}
+                        : 'border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800')
+                    }
                   >
                     <Flag className="w-3.5 h-3.5" /> {marked[idx] ? 'Marked' : 'Mark for Review'}
                   </button>
@@ -2705,7 +2784,7 @@ function MockTestEngine({ test, questions, darkMode, onClose, onSaveResult }) {
                       <button
                         key={qi}
                         onClick={() => setIdx(qi)}
-                        className={`h-9 rounded-lg text-xs font-extrabold transition-all ${cls}`}
+                        className={'h-9 rounded-lg text-xs font-extrabold transition-all ' + cls}
                       >
                         {qi + 1}
                       </button>
@@ -2775,13 +2854,14 @@ function MockTestEngine({ test, questions, darkMode, onClose, onSaveResult }) {
                         Q{qi + 1}. {q.question}
                       </h4>
                       <span
-                        className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0 ${
-                          chosen === undefined
+                        className={
+                          'text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0 ' +
+                          (chosen === undefined
                             ? 'bg-slate-100 text-slate-600'
                             : isRight
                             ? 'bg-emerald-100 text-emerald-700'
-                            : 'bg-red-100 text-red-700'
-                        }`}
+                            : 'bg-red-100 text-red-700')
+                        }
                       >
                         {chosen === undefined ? 'Skipped' : isRight ? 'Correct' : 'Incorrect'}
                       </span>
@@ -2790,13 +2870,14 @@ function MockTestEngine({ test, questions, darkMode, onClose, onSaveResult }) {
                       {q.options.map((opt, oi) => (
                         <div
                           key={oi}
-                          className={`p-2.5 rounded-lg border font-semibold ${
-                            oi === q.correctIndex
+                          className={
+                            'p-2.5 rounded-lg border font-semibold ' +
+                            (oi === q.correctIndex
                               ? 'bg-emerald-50 border-emerald-500 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200'
                               : oi === chosen
                               ? 'bg-red-50 border-red-400 text-red-700 dark:bg-red-950 dark:text-red-200'
-                              : 'border-slate-200 dark:border-slate-800 text-slate-500'
-                          }`}
+                              : 'border-slate-200 dark:border-slate-800 text-slate-500')
+                          }
                         >
                           {String.fromCharCode(65 + oi)}. {opt}
                         </div>
@@ -2876,11 +2957,12 @@ function StudyMaterialsView({ materials, categories, bookmarkedIds, onToggleBook
         </div>
         <button
           onClick={() => setOnlyBookmarked(!onlyBookmarked)}
-          className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 border w-fit ${
-            onlyBookmarked
+          className={
+            'px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 border w-fit ' +
+            (onlyBookmarked
               ? 'bg-amber-500 text-white border-amber-500'
-              : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'
-          }`}
+              : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800')
+          }
         >
           <Bookmark className="w-3.5 h-3.5" /> Bookmarked ({bookmarkedIds.size})
         </button>
@@ -2898,11 +2980,12 @@ function StudyMaterialsView({ materials, categories, bookmarkedIds, onToggleBook
           <button
             key={t}
             onClick={() => setTypeFilter(t)}
-            className={`px-3 py-2 rounded-xl text-xs font-bold ${
-              typeFilter === t
+            className={
+              'px-3 py-2 rounded-xl text-xs font-bold ' +
+              (typeFilter === t
                 ? 'bg-blue-600 text-white'
-                : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
-            }`}
+                : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300')
+            }
           >
             {t}
           </button>
@@ -2922,9 +3005,9 @@ function StudyMaterialsView({ materials, categories, bookmarkedIds, onToggleBook
                 </span>
                 <button
                   onClick={() => onToggleBookmark(mat.id)}
-                  className={`p-1.5 rounded-lg ${bookmarkedIds.has(mat.id) ? 'text-amber-500' : 'text-slate-400 hover:text-amber-500'}`}
+                  className={'p-1.5 rounded-lg ' + (bookmarkedIds.has(mat.id) ? 'text-amber-500' : 'text-slate-400 hover:text-amber-500')}
                 >
-                  <Bookmark className={`w-4 h-4 ${bookmarkedIds.has(mat.id) ? 'fill-current' : ''}`} />
+                  <Bookmark className={'w-4 h-4 ' + (bookmarkedIds.has(mat.id) ? 'fill-current' : '')} />
                 </button>
               </div>
               <h3 className="font-extrabold text-sm mt-2">{mat.title}</h3>
@@ -2974,11 +3057,12 @@ function CurrentAffairsView({ articles, onOpenArticle, onLaunchQuiz }) {
           <button
             key={c}
             onClick={() => setCat(c)}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap ${
-              cat === c
+            className={
+              'px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap ' +
+              (cat === c
                 ? 'bg-blue-600 text-white'
-                : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
-            }`}
+                : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300')
+            }
           >
             {c}
           </button>
@@ -3031,7 +3115,7 @@ function StudentProfileAnalytics({
   const chartData =
     testResults.length > 0
       ? testResults.map((r, i) => ({
-          name: `Test ${i + 1}`,
+          name: 'Test ' + (i + 1),
           accuracy: r.accuracy || 0,
           score: r.score || 0,
         }))
@@ -3207,19 +3291,19 @@ function AuthModal({ mode, setMode, profile, onClose, onCompleteStudentAuth, onG
         <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 mb-5 text-xs font-bold">
           <button
             onClick={() => setMode('otp')}
-            className={`py-2 rounded-lg ${mode === 'otp' ? 'bg-white dark:bg-slate-900 text-blue-600 shadow-sm' : 'text-slate-500'}`}
+            className={'py-2 rounded-lg ' + (mode === 'otp' ? 'bg-white dark:bg-slate-900 text-blue-600 shadow-sm' : 'text-slate-500')}
           >
             Mobile OTP
           </button>
           <button
             onClick={() => setMode('email')}
-            className={`py-2 rounded-lg ${mode === 'email' ? 'bg-white dark:bg-slate-900 text-blue-600 shadow-sm' : 'text-slate-500'}`}
+            className={'py-2 rounded-lg ' + (mode === 'email' ? 'bg-white dark:bg-slate-900 text-blue-600 shadow-sm' : 'text-slate-500')}
           >
             Email Login
           </button>
           <button
             onClick={() => setMode('admin')}
-            className={`py-2 rounded-lg ${mode === 'admin' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500'}`}
+            className={'py-2 rounded-lg ' + (mode === 'admin' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500')}
           >
             Admin
           </button>
@@ -3611,7 +3695,34 @@ function AdminPanel({
 
   const toggleCourseStatus = async (c) => {
     await updateDoc(pubDoc('courses', c.id), { isActive: c.isActive === false ? true : false });
-    showToast(`Course ${c.isActive === false ? 'activated' : 'deactivated'}`);
+    showToast('Course ' + (c.isActive === false ? 'activated' : 'deactivated'));
+  };
+
+  const deleteItem = async (colName, id) => {
+    await deleteDoc(pubDoc(colName, id));
+    showToast('Item deleted from database.');
+  };
+
+  const handleBulkCsvImport = async () => {
+    if (!selTestId || !csvInput.trim()) return showToast('Select a test and paste CSV rows', 'error');
+    // Format: Question,OptA,OptB,OptC,OptD,CorrectIndex(0-3),Explanation
+    const lines = csvInput.trim().split('\n').filter(Boolean);
+    let imported = 0;
+    for (const line of lines) {
+      const parts = line.split(',').map((s) => s.trim());
+      if (parts.length >= 6) {
+        await addDoc(pubCol('questions'), {
+          testId: selTestId,
+          question: parts[0],
+          options: [parts[1], parts[2], parts[3], parts[4]],
+          correctIndex: Math.min(3, Math.max(0, Number(parts[5]) || 0)),
+          explanation: parts[6] || '',
+        });
+        imported++;
+      }
+    }
+    setCsvInput('');
+    showToast('Successfully bulk-imported ' + imported + ' MCQs!');
   };
 
   const deleteItem = async (colName, id) => {
@@ -3681,11 +3792,12 @@ function AdminPanel({
           <button
             key={t.id}
             onClick={() => setTab(t.id)}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap ${
-              tab === t.id
+            className={
+              'px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap ' +
+              (tab === t.id
                 ? 'bg-indigo-600 text-white shadow-sm'
-                : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
-            }`}
+                : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300')
+            }
           >
             {t.label}
           </button>
@@ -3812,7 +3924,7 @@ function AdminPanel({
                   <div>
                     <div className="font-bold">{c.title}</div>
                     <div className="text-[11px] text-slate-500">
-                      {c.price > 0 ? `₹${c.price}` : 'FREE'} • {c.isActive !== false ? 'Active' : 'Inactive'}
+                      {c.price > 0 ? '₹' + c.price : 'FREE'} • {c.isActive !== false ? 'Active' : 'Inactive'}
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
