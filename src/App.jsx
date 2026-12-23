@@ -688,17 +688,6 @@ function DvrLearningPlatform() {
       unsubs.push(u);
     };
 
-    const subscribePrivate = (colName, setter) => {
-      const u = onSnapshot(
-        userCol(fbUser.uid, colName),
-        (snap) => {
-          setter(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
-        },
-        (err) => console.error(`Error listening to user/${colName}:`, err)
-      );
-      unsubs.push(u);
-    };
-
     subscribePublic('categories', setCategories, true);
     subscribePublic('courses', setCourses);
     subscribePublic('subjects', setSubjects);
@@ -1029,30 +1018,6 @@ function DvrLearningPlatform() {
                   ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20'
                   : 'text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-slate-800 hover:text-indigo-700')
               }
-            >
-                  <Icon className="w-4 h-4 shrink-0" />
-                  {item.label}
-                </button>
-              );
-            })}
-
-            <div className="pt-4 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-              Management
-            </div>
-            <button
-              onClick={() => {
-                if (profile.role === 'admin') {
-                  setActiveTab('admin');
-                } else {
-                  setAuthMode('admin');
-                  setShowAuthModal(true);
-                }
-              }}
-              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
-                activeTab === 'admin'
-                  ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20'
-                  : 'text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-slate-800 hover:text-indigo-700'
-              }`}
             >
               <Shield className="w-4 h-4 shrink-0" />
               Admin Panel
@@ -2074,24 +2039,6 @@ function CourseCard({ course, categoryName, isEnrolled, onOpen, onEnroll }) {
           ' p-4 text-white flex flex-col justify-between'
         }
       >
-              {toast.type === 'error' ? <AlertCircle className="w-4 h-4" /> : <CheckCircle className="w-4 h-4 text-emerald-400" />}
-              {toast.message}
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-// ============================================================================
-// 6. COURSE CARD COMPONENT
-// ============================================================================
-function CourseCard({ course, categoryName, isEnrolled, onOpen, onEnroll }) {
-  const isFree = !course.price || Number(course.price) === 0;
-  return (
-    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col">
-      <div className={`h-28 bg-gradient-to-br ${course.bannerGradient || 'from-blue-600 to-indigo-700'} p-4 text-white flex flex-col justify-between`}>
         <div className="flex items-center justify-between gap-2">
           <span className="text-[10px] font-bold uppercase tracking-wider bg-white/20 backdrop-blur-sm px-2.5 py-0.5 rounded-full truncate">
             {categoryName || 'Competitive Exam'}
@@ -3723,33 +3670,6 @@ function AdminPanel({
     }
     setCsvInput('');
     showToast('Successfully bulk-imported ' + imported + ' MCQs!');
-  };
-
-  const deleteItem = async (colName, id) => {
-    await deleteDoc(pubDoc(colName, id));
-    showToast('Item deleted from database.');
-  };
-
-  const handleBulkCsvImport = async () => {
-    if (!selTestId || !csvInput.trim()) return showToast('Select a test and paste CSV rows', 'error');
-    // Format: Question,OptA,OptB,OptC,OptD,CorrectIndex(0-3),Explanation
-    const lines = csvInput.trim().split('\n').filter(Boolean);
-    let imported = 0;
-    for (const line of lines) {
-      const parts = line.split(',').map((s) => s.trim());
-      if (parts.length >= 6) {
-        await addDoc(pubCol('questions'), {
-          testId: selTestId,
-          question: parts[0],
-          options: [parts[1], parts[2], parts[3], parts[4]],
-          correctIndex: Math.min(3, Math.max(0, Number(parts[5]) || 0)),
-          explanation: parts[6] || '',
-        });
-        imported++;
-      }
-    }
-    setCsvInput('');
-    showToast(`Successfully bulk-imported ${imported} MCQs!`);
   };
 
   const adminTabs = [
